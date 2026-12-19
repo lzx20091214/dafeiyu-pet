@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F1B33"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_base_url"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_base_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="https://your-host/v1"
+            android:inputType="textUri"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_api_key"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_api_key"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="sk-..."
+            android:inputType="textVisiblePassword"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_model"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_model"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="gpt-4o-mini"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_chat_path"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_path"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="/chat/completions"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_system_prompt"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_system_prompt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:gravity="top"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_tts_url"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_tts_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="https://your-tts/api/tts"
+            android:inputType="textUri"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_tts_key"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_tts_key"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="sk-..."
+            android:inputType="textVisiblePassword"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_wake_word"
+            android:textColor="#A9B6D6"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/et_wake_word"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1B2946"
+            android:hint="大肥鱼"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#5C6B8A" />
+
+        <Button
+            android:id="@+id/btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/btn_save" />
+
+        <TextView
+            android:id="@+id/tv_model_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="#7C8BB0"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

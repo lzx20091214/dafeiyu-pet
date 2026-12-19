@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">大肥鱼语音</string>
+    <string name="title_settings">设置</string>
+
+    <string name="channel_wake">语音监听</string>
+    <string name="channel_wake_desc">喊「大肥鱼」就能唤醒</string>
+
+    <string name="notify_title">大肥鱼在听着呢</string>
+    <string name="notify_text">说「大肥鱼」就能叫我</string>
+
+    <string name="action_start">开始监听</string>
+    <string name="action_stop">停止监听</string>
+
+    <string name="floating_ball_desc">大肥鱼悬浮球</string>
+
+    <!-- 主界面 -->
+    <string name="hint_home">点「开始监听」后，直接喊「大肥鱼」试试～</string>
+    <string name="btn_toggle">开始监听</string>
+    <string name="btn_ball">悬浮球</string>
+    <string name="btn_settings">设置</string>
+    <string name="status_idle">还没开始监听</string>
+    <string name="status_listening">正在监听…喊「大肥鱼」</string>
+
+    <!-- 对话窗 -->
+    <string name="chat_placeholder">在听你说…</string>
+    <string name="chat_listening">在听…</string>
+    <string name="chat_thinking">大肥鱼在想了…</string>
+    <string name="chat_speaking">在说话…</string>
+    <string name="chat_idle">想说什么？</string>
+    <string name="btn_stop">别说了</string>
+
+    <!-- 设置 -->
+    <string name="label_base_url">Base URL</string>
+    <string name="label_api_key">Token / API Key</string>
+    <string name="label_model">模型名</string>
+    <string name="label_chat_path">接口路径</string>
+    <string name="label_system_prompt">系统提示词</string>
+    <string name="label_tts_url">在线 TTS 地址（留空用系统）</string>
+    <string name="label_tts_key">TTS Key</string>
+    <string name="label_wake_word">唤醒词</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_download_models">下载模型</string>
+    <string name="toast_saved">存好了</string>
+</resources>

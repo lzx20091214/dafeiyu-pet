@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# 模型：不进仓库（构建时用 scripts/fetch_models.sh 下载）
+.models-cache/
+# 只忽略不入库的模型二进制，保留 keywords.txt 方便 diff（它会自动生成）
+app/src/main/assets/models/kws/*.onnx
+app/src/main/assets/models/asr/*.onnx
+app/src/main/assets/models/kws/tokens.txt
+app/src/main/assets/models/asr/tokens.txt
+*.onnx
+*.tar.bz2
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+node_modules/
