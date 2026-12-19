@@ -140,6 +140,10 @@ class WakeService : Service() {
     override fun onDestroy() {
         running = false
         try {
+            thread?.interrupt()
+        } catch (_: Exception) {
+        }
+        try {
             recorder.stop()
         } catch (_: Exception) {
         }
@@ -188,18 +192,6 @@ class WakeService : Service() {
             .addAction(0, getString(R.string.action_stop), stopPi)
             .setOngoing(true)
             .build()
-    }
-
-    override fun onDestroy() {
-        running = false
-        try {
-            thread?.interrupt()
-        } catch (_: Exception) {
-        }
-        recorder.stop()
-        spotter?.release()
-        spotter = null
-        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
