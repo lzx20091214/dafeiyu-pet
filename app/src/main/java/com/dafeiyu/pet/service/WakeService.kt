@@ -97,7 +97,13 @@ class WakeService : Service() {
 
         thread = Thread {
             while (running) {
-                val chunk = recorder.readChunk() ?: continue
+                val chunk = try {
+                    recorder.readChunk()
+                } catch (e: Throwable) {
+                    // 后台线程里任何异常都不能让整个进程崩掉
+                    Log.e(TAG, "read chunk failed", e)
+                    null
+                } ?: continue
                 val hit = try {
                     spotter?.feed(chunk)
                 } catch (e: Throwable) {
