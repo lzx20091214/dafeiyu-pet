@@ -29,21 +29,52 @@ class AudioRecorder {
             AudioFormat.ENCODING_PCM_16BIT
         )
         val bufSize = maxOf(minBuf, CHUNK_SIZE * 4)
-        record = AudioRecord(
-            MediaRecorder.AudioSource.MIC,
-            SAMPLE_RATE,
-            AudioFormat.CHANNEL_IN_MONO,
-            AudioFormat.ENCODING_PCM_16BIT,
-            bufSize
-        )
-        record?.startRecording()
+        val rec = try {
+            AudioRecord(
+                MediaRecorder.AudioSource.MIC,
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                bufSize
+            )
+        } catch (e: Exception) {
+            android.util.Log.e("DaFeiYuRec", "AudioRecord create failed", e)
+            null
+        } ?: return
+        if (rec.state != AudioRecord.STATE_INITIALIZED) {
+            android.util.Log.e("DaFeiYuRec", "AudioRecord init failed")
+            try {
+                rec.release()
+            } catch (_: Exception) {
+            }
+            return
+        }
+        record = rec
+        try {
+            rec.startRecording()
+        } catch (e: Exception) {
+            android.util.Log.e("DaFeiYuRec", "startRecording failed", e)
+            stop()
+        }
+    }
+
+    /** 一块音频的能量（RMS 平方），拿来判断是不是静音。 */
+    fun energy(samples: FloatArray): Float {
+        var sum = 0f
+        for (s in samples) sum += s * s
+        return if (samples.isEmpty()) 0f else sum / samples.size
     }
 
     /** 读一块 100ms 的音频；返回 null 表示没录到。 */
     fun readChunk(): FloatArray? {
         val rec = record ?: return null
         val shortBuf = ShortArray(CHUNK_SIZE)
-        val n = rec.read(shortBuf, 0, shortBuf.size)
+        val n = try {
+            rec.read(shortBuf, 0, shortBuf.size)
+        } catch (e: Exception) {
+            android.util.Log.e("DaFeiYuRec", "read failed", e)
+            return null
+        }
         if (n <= 0) return null
         val out = FloatArray(n)
         for (i in 0 until n) {
@@ -62,12 +93,5 @@ class AudioRecorder {
         } catch (_: Exception) {
         }
         record = null
-    }
-
-    /** 一块音频的能量（RMS 平方），拿来判断是不是静音。 */
-    fun energy(samples: FloatArray): Float {
-        var sum = 0f
-        for (s in samples) sum += s * s
-        return if (samples.isEmpty()) 0f else sum / samples.size
     }
 }

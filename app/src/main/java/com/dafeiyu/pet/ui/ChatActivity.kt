@@ -3,6 +3,7 @@ package com.dafeiyu.pet.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
@@ -22,6 +23,7 @@ import com.dafeiyu.pet.network.OpenAiCompatibleGateway
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 
 /**
  * 对话窗：唤醒后弹出，自动录音 → 识别 → 发网关 → 显示文字 → 朗读。
@@ -50,6 +52,8 @@ class ChatActivity : AppCompatActivity() {
         // 让弹窗浮在锁屏/其他窗口之上，亮屏就能看见
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
 
+        // 唤醒是从后台服务拉起的：没权限也把界面撑起来（录音处再兜底），
+        // 别因为 ActivityCompat 直接弹出系统授权窗 + finish，看起来就是闪退。
         tvStatus = findViewById(R.id.tv_status)
         tvPartial = findViewById(R.id.tv_partial)
         tvReply = findViewById(R.id.tv_reply)
@@ -64,7 +68,10 @@ class ChatActivity : AppCompatActivity() {
             tvStatus.setText(R.string.chat_idle)
         }
 
+        // 唤醒从后台服务拉起时，Activity 可能被系统卡在没权限的分支，
+        // 所以先把界面显示出来，权限缺失只在录音处提醒。
         if (!hasAudioPermission()) {
+            tvStatus.text = "先给个麦克风权限吧～"
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO)
             return
         }
@@ -111,31 +118,36 @@ class ChatActivity : AppCompatActivity() {
                         if (!stopSpeech) tvStatus.setText(R.string.chat_idle)
                     }
                 }
-            } catch (e: ModelNotReadyException) {
-                tvStatus.text = e.message ?: "模型没准备好"
-            } catch (e: GatewayException) {
-                tvStatus.text = e.message ?: "网关出错了"
-            } catch (e: Exception) {
-                tvStatus.text = "出了点问题：${e.message ?: "未知错误"}"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // 从后台服务拉起的窗口，任何异常都不能让它直接崩掉
+                val msg = when (e) {
+                    is ModelNotReadyException -> e.message
+                    is GatewayException -> e.message
+                    else -> e.message
+                }
+                Log.e(TAG, "chat flow failed", e)
+                tvStatus.text = msg ?: "出了点问题，再说一遍试试？"
             }
         }
     }
 
     /** 录音 + 离线识别，静音 1.5s 或录满 15s 自动收尾。 */
     private suspend fun recordAndRecognize(): String = withContext(Dispatchers.IO) {
-        if (asr == null) asr = AsrEngine(this@ChatActivity)
-        val engine = asr!!
-        val stream = engine.newStream()
-
-        tvStatus.post { tvStatus.setText(R.string.chat_listening) }
-        recorder.start()
-
-        var lastText = ""
-        var silenceMs = 0L
-        var totalMs = 0L
-        val chunkMs = 100L
-
         try {
+            if (asr == null) asr = AsrEngine(this@ChatActivity)
+            val engine = asr!!
+            val stream = engine.newStream()
+
+            tvStatus.post { tvStatus.setText(R.string.chat_listening) }
+            recorder.start()
+
+            var lastText = ""
+            var silenceMs = 0L
+            var totalMs = 0L
+            val chunkMs = 100L
+
             while (totalMs < AudioRecorder.MAX_RECORD_MS && silenceMs < AudioRecorder.SILENCE_TIMEOUT_MS) {
                 val chunk = recorder.readChunk() ?: continue
                 totalMs += chunkMs
@@ -153,6 +165,11 @@ class ChatActivity : AppCompatActivity() {
             }
             val finalText = engine.finish(stream)
             if (finalText.isNotBlank()) finalText else lastText
+        } catch (e: ModelNotReadyException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.e(TAG, "record/recognize failed", e)
+            ""
         } finally {
             recorder.stop()
         }
@@ -173,5 +190,6 @@ class ChatActivity : AppCompatActivity() {
 
     private companion object {
         const val REQ_AUDIO = 201
+        const val TAG = "DaFeiYuChat"
     }
 }

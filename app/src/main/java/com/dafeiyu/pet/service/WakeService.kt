@@ -62,10 +62,17 @@ class WakeService : Service() {
 
         // Android 14 要求带 microphone 类型的前台服务必须先声明类型再 startForeground
         val notification = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(NOTIFY_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-        } else {
-            startForeground(NOTIFY_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIFY_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            } else {
+                startForeground(NOTIFY_ID, notification)
+            }
+        } catch (e: Exception) {
+            // 没给通知/麦克风权限时别整个崩掉，停了自己算了
+            Log.e(TAG, "startForeground failed", e)
+            stopSelf()
+            return START_NOT_STICKY
         }
 
         if (!running) startListening()
@@ -93,7 +100,8 @@ class WakeService : Service() {
                 val chunk = recorder.readChunk() ?: continue
                 val hit = try {
                     spotter?.feed(chunk)
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
+                    // 这里是后台线程，任何异常都必须捉住，否则整个进程直接崩
                     Log.e(TAG, "kws feed failed", e)
                     null
                 }
@@ -112,8 +120,35 @@ class WakeService : Service() {
         val intent = Intent(this, ChatActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
-        startActivity(intent)
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            // 后台拉 Activity 被系统拦（没悬浮窗权限/被限制），别崩，提示一下
+            Log.e(TAG, "startActivity failed", e)
+            try {
+                android.widget.Toast.makeText(
+                    this,
+                    "叫醒失败：请给「显示在其他应用上层」权限",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            } catch (_: Exception) {
+            }
+        }
         stopSelf()
+    }
+
+    override fun onDestroy() {
+        running = false
+        try {
+            recorder.stop()
+        } catch (_: Exception) {
+        }
+        try {
+            spotter?.release()
+        } catch (_: Exception) {
+        }
+        spotter = null
+        super.onDestroy()
     }
 
     private fun createChannel() {
