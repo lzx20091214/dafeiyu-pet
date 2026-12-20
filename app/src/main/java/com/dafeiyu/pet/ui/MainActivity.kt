@@ -14,8 +14,14 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.dafeiyu.pet.BuildConfig
 import com.dafeiyu.pet.R
 import com.dafeiyu.pet.engine.ModelRegistry
+import com.dafeiyu.pet.update.UpdateManager
+import com.dafeiyu.pet.update.UpdateResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.dafeiyu.pet.service.FloatingBallService
 import com.dafeiyu.pet.service.WakeService
 
@@ -33,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnBall: Button
     private lateinit var btnSettings: Button
     private lateinit var btnModels: Button
+    private lateinit var btnUpdate: Button
 
     private var listening = false
 
@@ -47,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         btnBall = findViewById(R.id.btn_ball)
         btnSettings = findViewById(R.id.btn_settings)
         btnModels = findViewById(R.id.btn_models)
+        btnUpdate = findViewById(R.id.btn_update)
 
         btnToggle.setOnClickListener { toggleListening() }
         btnBall.setOnClickListener { toggleBall() }
@@ -54,6 +62,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         btnModels.setOnClickListener { askForModels() }
+        btnUpdate.setOnClickListener { checkUpdate() }
 
         updateModelHint()
     }
@@ -124,6 +133,52 @@ class MainActivity : AppCompatActivity() {
         }
         FloatingBallService.start(this)
         Toast.makeText(this, "悬浮球出来了", Toast.LENGTH_SHORT).show()
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun checkUpdate() {
+        btnUpdate.isEnabled = false
+        btnUpdate.setText("正在检查更新…")
+        CoroutineScope(Dispatchers.Main).launch {
+            val result = UpdateManager.checkForUpdate(BuildConfig.VERSION_NAME)
+            btnUpdate.isEnabled = true
+            btnUpdate.setText("检查更新")
+            when (result) {
+                is UpdateResult.UpToDate -> {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "已经是最新版啦：${result.version}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                is UpdateResult.Failed -> {
+                    Toast.makeText(this@MainActivity, result.reason, Toast.LENGTH_LONG).show()
+                }
+                is UpdateResult.HasUpdate -> {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "发现新版 ${result.version}，开始下载…",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    btnUpdate.isEnabled = false
+                    btnUpdate.setText("下载中…")
+                    val file = UpdateManager.downloadApk(
+                        this@MainActivity, result.url, result.version
+                    )
+                    btnUpdate.isEnabled = true
+                    btnUpdate.setText("检查更新")
+                    if (file == null) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "下载失败，检查网络再试一次",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+                        UpdateManager.installApk(this@MainActivity, file)
+                    }
+                }
+            }
+        }
     }
 
     private fun hasAudioPermission(): Boolean =

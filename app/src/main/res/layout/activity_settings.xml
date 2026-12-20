@@ -61,7 +61,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#1B2946"
-            android:hint="gpt-4o-mini"
+            android:hint="deepseek-chat"
             android:inputType="text"
             android:padding="12dp"
             android:textColor="#FFFFFF"

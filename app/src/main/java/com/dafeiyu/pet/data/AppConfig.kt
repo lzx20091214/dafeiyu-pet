@@ -5,9 +5,9 @@ import android.content.SharedPreferences
 
 /** 全部配置都落在同一份 SharedPreferences 里，设置页改完立即生效。 */
 data class AppConfig(
-    val baseUrl: String = "",
+    val baseUrl: String = DEFAULT_BASE_URL,
     val apiKey: String = "",
-    val model: String = "gpt-4o-mini",
+    val model: String = DEFAULT_MODEL,
     val chatPath: String = "/chat/completions",
     val systemPrompt: String = DEFAULT_SYSTEM_PROMPT,
     val ttsUrl: String = "",
@@ -15,6 +15,8 @@ data class AppConfig(
     val wakeWord: String = DEFAULT_WAKE_WORD,
 ) {
     companion object {
+        const val DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
+        const val DEFAULT_MODEL = "deepseek-chat"
         const val DEFAULT_WAKE_WORD = "大肥鱼"
         const val DEFAULT_SYSTEM_PROMPT =
             "你叫大肥鱼，是个爱吐槽又心软的 QQ 女仆。回答要短、口语化，每句不超过 40 字。"
@@ -28,9 +30,9 @@ class ConfigStore(context: Context) {
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun load(): AppConfig = AppConfig(
-        baseUrl = sp.getString(KEY_BASE_URL, "") ?: "",
+        baseUrl = sp.getString(KEY_BASE_URL, AppConfig.DEFAULT_BASE_URL) ?: AppConfig.DEFAULT_BASE_URL,
         apiKey = sp.getString(KEY_API_KEY, "") ?: "",
-        model = sp.getString(KEY_MODEL, "gpt-4o-mini") ?: "gpt-4o-mini",
+        model = sp.getString(KEY_MODEL, AppConfig.DEFAULT_MODEL) ?: AppConfig.DEFAULT_MODEL,
         chatPath = sp.getString(KEY_CHAT_PATH, "/chat/completions") ?: "/chat/completions",
         systemPrompt = sp.getString(KEY_SYSTEM_PROMPT, AppConfig.DEFAULT_SYSTEM_PROMPT)
             ?: AppConfig.DEFAULT_SYSTEM_PROMPT,

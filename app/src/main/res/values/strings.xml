@@ -19,6 +19,7 @@
     <string name="btn_toggle">开始监听</string>
     <string name="btn_ball">悬浮球</string>
     <string name="btn_settings">设置</string>
+    <string name="btn_update">检查更新</string>
     <string name="status_idle">还没开始监听</string>
     <string name="status_listening">正在监听…喊「大肥鱼」</string>
 
